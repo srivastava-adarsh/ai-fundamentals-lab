@@ -13,6 +13,33 @@
   
   All work here uses public/sample data only. No employer code or proprietary architecture.
   
+  ## 2026-11-25 — PHASE 2, Week 3: RRF hybrid search + the measured result  (WEEK 3 BUILD COMPLETE)
+  - Built hybrid_search.py one decision at a time: dedupe_keep_best (a section counts once per list, at its best rank),
+    rrf_scores (sum 1/(k+rank) across lists, k=60), rank_with_tiebreak (equal scores go to the vector list's order),
+    rrf_fuse, get_top_sections_hybrid. Same list-of-section-names shape as the other retrievers, so the existing
+    evaluate() scored it with no changes.
+  - Result (18 questions): vector r@1 0.83 / r@3 0.83 / r@5 0.94 / MRR 0.861; BM25 0.67 / 0.78 / 0.83 / 0.727;
+    hybrid 0.72 / 0.94 / 0.94 / 0.824. Hybrid did NOT beat vector overall: better recall@3, tied recall@5, worse recall@1 and MRR.
+  - Why: RRF treats agreement between retrievers as evidence. Q1 and Q11 improved (both lists partly right).
+    Q10 and Q12 got worse: vector had the right section first, BM25 ranked it 3rd (Q10) or missed it (Q12), and sections
+    present in BOTH lists outscored a lone rank 1. Q13 is missed by everything, because fusion can only reorder what is in the lists.
+  - Settled before measuring (not tuned on the eval set): k=60, dedupe first, tie-break by vector order. Tuning on the
+    test set would make the numbers look better than they are. Fusion depth (top 5 vs deeper) deferred to Week 4.
+  - Metric should match how results are used: top-1 display means recall@1, top-5 into an LLM means recall@5.
+  - Debug lessons: rrf_scores([a, b]) takes ONE list of lists (passing two lists made the second one become k);
+    {'hybrid':>7} (format spec outside the quotes); {name:7} needs braces, not parentheses.
+  - RESULTS.md written with the table, per-question changes and limits. Next: Week 4 (reranking, fusion depth, and the
+    Q13 question: re-chunk or rerank a deeper pool).
+
+  ## 2026-11-17 — PHASE 2, Week 3: BM25 and the vector-vs-BM25 comparison
+  - bm25_search.py: lower-case tokenizer ([a-z0-9]+, same on both sides, no stemming), BM25Okapi over the existing chunks,
+    get_top_sections_bm25() returning section names. score.py gained evaluate(retriever); compare.py prints per-question ranks and metrics.
+  - BM25 = exact-word match weighted by rarity (IDF), with saturating term frequency and length normalization.
+    Its scores are unbounded and corpus-dependent, so they cannot be added to vector distances (different scale AND direction).
+    That is why the hybrid fuses ranks. BM25 always returns a ranking, even with no evidence.
+  - Vector vs BM25: BM25 wins Q1 (4 to 1); vector wins Q2, Q9, Q10, Q12; Q13 missed by both; all five exact-term (Z2) questions rank 1 for both.
+  - Bugs fixed: scores[1] vs scores[i]; {i>2} vs {i:>2}; retriever[...] vs retriever(...); ranks.append[...] vs append(...).
+
   ## 2026-11-10 — PHASE 2, Week 3: eval harness + vector-only baseline  (WEEK 3 IN PROGRESS)
   - Built an 18-question eval set (eval_set.py), each question anchored to the SECTION that answers it
     (not a chunk id), so scores survive re-chunking. Tagged Z0 (keyword overlap), Z1 (paraphrase, no shared

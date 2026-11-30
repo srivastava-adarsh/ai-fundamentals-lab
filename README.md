@@ -40,6 +40,7 @@ phase1/   Python fundamentals, APIs, LLM calls, embeddings, semantic search
 phase2/   RAG & agents
   week1/  Chunking strategies (fixed, sentence, overlap, metadata, sections)
   week2/  Vector DBs — Chroma + pgvector, distance metrics, HNSW/IVFFlat, end-to-end retrieval
+  week3/  Eval harness (18 questions), BM25, RRF hybrid search, measured results (RESULTS.md)
 blog/     Long-form write-ups (also published on Hashnode)
 LEARNING_LOG.md   Running day-by-day log, newest on top
 ```
