@@ -28,6 +28,7 @@
   - Metric should match how results are used: top-1 display means recall@1, top-5 into an LLM means recall@5.
   - Debug lessons: rrf_scores([a, b]) takes ONE list of lists (passing two lists made the second one become k);
     {'hybrid':>7} (format spec outside the quotes); {name:7} needs braces, not parentheses.
+  - Published Blog #3: "Hybrid search helped at top-3 and hurt at top-1 on my RAG retrieval" (blog/03).
   - RESULTS.md written with the table, per-question changes and limits. Next: Week 4 (reranking, fusion depth, and the
     Q13 question: re-chunk or rerank a deeper pool).
 
