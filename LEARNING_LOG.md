@@ -13,7 +13,30 @@
   
   All work here uses public/sample data only. No employer code or proprietary architecture.
   
-  ## 2026-11-25 — PHASE 2, Week 3: RRF hybrid search + the measured result  (WEEK 3 BUILD COMPLETE)
+  ## 2026-12-02 — PHASE 2, Week 4 (Mon-Tue): bi-encoder vs cross-encoder, and an LLM reranker, measured
+- Concept: a bi-encoder (MiniLM) embeds the question and each chunk separately, so chunk vectors are computed once
+  and search scales. The cost: each vector is a summary written before any question exists, so it finds candidates
+  well but orders them less sharply (vector r@5 0.94 vs r@1 0.83). A cross-encoder reads the question and a chunk
+  together and scores the pair, which is sharper but cannot be precomputed. Standard design: retrieve a small pool,
+  then rerank it.
+- Built a listwise LLM reranker in phase2/week4/ (one LLM call per question via my kiro-cli wrapper, instead of
+  downloading a cross-encoder model). Pool = vector top 20 chunks -> LLM returns the best 5 passage numbers as JSON.
+  Section names are kept out of the prompt, because the eval scores by section name (showing them would leak the
+  answer key and make the comparison unfair).
+- Strict reply parser: anything other than a clean JSON list of valid, unique passage numbers counts as a failure,
+  and failures fall back to the retriever order but are COUNTED, not hidden. Testing it on fake replies caught a bug:
+  a JSON object returned [] instead of None (looping over a dict gives its keys).
+- Result (18 questions, same evaluate()): rerank r@1 0.94 / r@3 1.00 / r@5 1.00 / MRR 0.972 vs vector
+  0.83 / 0.83 / 0.94 / 0.861. 0 fallbacks, ~3.8 s per question. Q1 rank 4 -> 2, Q11 4 -> 1, Q13 missed -> 1.
+- Honest limits: the pool is 20 of 28 chunks, so the reranker sees most of this tiny corpus (ceiling effect).
+  The r@5 gain mixes two changes, a deeper pool (5 -> 20) and the reranker's ordering, which is a confound.
+  The fair same-pool evidence is ordering within the same 20: Q13's answer went from vector position 9 to 1;
+  Q1 and Q11 from 4 to 2 and 1. One run only; run-to-run variation and position bias not yet tested; precision not yet measured.
+- Plumbing lessons: relative paths resolve from the folder you run in, not the file's folder (fixed with
+  Path(__file__)); a wrong path silently created an empty store, which is worse than a crash. `if __name__ == "__main__"`
+  keeps a module's test code from running on import. sys.path order decides which same-named module wins (shadowing).
+
+## 2026-11-25 — PHASE 2, Week 3: RRF hybrid search + the measured result  (WEEK 3 BUILD COMPLETE)
   - Built hybrid_search.py one decision at a time: dedupe_keep_best (a section counts once per list, at its best rank),
     rrf_scores (sum 1/(k+rank) across lists, k=60), rank_with_tiebreak (equal scores go to the vector list's order),
     rrf_fuse, get_top_sections_hybrid. Same list-of-section-names shape as the other retrievers, so the existing
