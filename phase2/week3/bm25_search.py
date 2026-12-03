@@ -3,13 +3,16 @@ os.environ["HF_HUB_OFFLINE"] = "1"
 
 import re
 
+from pathlib import Path
+
 import chromadb
 from rank_bm25 import BM25Okapi
 
 def tokenize(text):
     return re.findall(r"[a-z0-9]+", text.lower())
 
-client = chromadb.PersistentClient(path="chroma_store")
+HERE = Path(__file__).resolve().parent
+client = chromadb.PersistentClient(path=str(HERE / "chroma_store"))
 collection = client.get_collection(name="well_architected")
 
 data = collection.get(include=["documents", "metadatas"])

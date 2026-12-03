@@ -5,12 +5,14 @@ import chromadb
 from chromadb.utils import embedding_functions
 
 from eval_set import eval_questions
+from pathlib import Path
 
 my_embedder = embedding_functions.SentenceTransformerEmbeddingFunction(
     model_name="all-MiniLM-L6-v2"
 )
 
-client = chromadb.PersistentClient(path="chroma_store")
+HERE = Path(__file__).resolve().parent
+client = chromadb.PersistentClient(path=str(HERE / "chroma_store"))
 
 collection = client.get_collection(
     name="well_architected",
