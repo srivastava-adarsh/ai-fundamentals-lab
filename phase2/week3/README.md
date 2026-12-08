@@ -48,6 +48,9 @@ were partly right (Q1, Q11) and hurt when one retriever was right and the other 
 wrong (Q10, Q12). Q13 is missed by all three, so it is a chunking or retrieval problem, not a
 fusion problem. Full detail and limits are in [`RESULTS.md`](RESULTS.md).
 
+> **Update (2026-12-02):** "not a fusion problem" only holds at a fusion depth of 5. Q13's answer is at
+> vector positions 9 and 11 in the top 20, so deeper fusion may reach it. See the update at the end of `RESULTS.md`.
+
 Caveat: with 18 questions, one question moves a metric by about 0.06.
 
 ## Run it

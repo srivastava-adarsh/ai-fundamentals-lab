@@ -40,3 +40,12 @@
   
   RRF rewards agreement between retrievers. It helps when both lists are partly right (Q1, Q11) and
   hurts when one retriever is right and the other is confidently wrong (Q10, Q12).
+
+## Update (2026-12-02, from Week 4)
+
+The line "Q13 is a retrieval or chunking problem, not a fusion problem" only holds when fusion
+stops at the top 5. In Week 4, Q13's answer section turned up at vector positions 9 and 11
+within the top 20, so fusing a deeper list could reach it. Whether it would actually rank it
+higher is untested. Fusion depth is tested in Week 4 Thursday. Reading the two chunks also
+suggests the answer is split across them (a chunking problem), so both causes may apply.
+See [`../week4/RESULTS.md`](../week4/RESULTS.md).

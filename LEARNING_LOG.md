@@ -13,7 +13,20 @@
   
   All work here uses public/sample data only. No employer code or proprietary architecture.
   
-  ## 2026-12-02 — PHASE 2, Week 4 (Mon-Tue): bi-encoder vs cross-encoder, and an LLM reranker, measured
+  ## 2026-12-02 — PHASE 2, Week 4 (Tue): consistency checks, normalized precision, section vetted
+- Position-bias test: Q1, Q11 and Q13 reranked with candidates in original and reversed order, 2 runs each
+  (the repeat is a control for the LLM's own randomness). No evidence of position bias on these questions.
+  Q11 is the strong case: its answer chunks moved from positions 4/5 to 17/16 and were still picked first.
+  Q1 flipped once, and it flips without any reordering too, so that is randomness, not order.
+- Run to run: rerank recall@1 was 0.94 / 1.00 / 0.94 / 0.94 over four identical runs; vector was identical
+  every time. A single 0.94 -> 1.00 change is inside that range, so one run can't prove an improvement.
+- Precision at 5 has a ceiling here (each section has only 2-3 chunks): best possible 0.57 on average.
+  Normalized per question against its own ceiling: vector 0.67, rerank 0.76.
+- Corrected a Week 3 claim: "Q13 is not a fusion problem" only holds at fusion depth 5; its answer sits at
+  vector positions 9 and 11. Deeper fusion is tested next.
+- Wrote phase2/week4/RESULTS.md and README.md.
+
+## 2026-12-02 — PHASE 2, Week 4 (Mon-Tue): bi-encoder vs cross-encoder, and an LLM reranker, measured
 - Concept: a bi-encoder (MiniLM) embeds the question and each chunk separately, so chunk vectors are computed once
   and search scales. The cost: each vector is a summary written before any question exists, so it finds candidates
   well but orders them less sharply (vector r@5 0.94 vs r@1 0.83). A cross-encoder reads the question and a chunk
