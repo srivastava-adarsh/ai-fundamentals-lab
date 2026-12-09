@@ -43,8 +43,8 @@ def run(retriever):
 
 failures = []
 
-def get_top_sections_rerank(question, k=5):
-    candidates = get_candidates(question)
+def get_top_sections_rerank(question, k=5, pool=20):
+    candidates = get_candidates(question, n=pool)
     reranked, used_llm = rerank(question, candidates, top_n=k)
     if not used_llm:
         failures.append(question)
