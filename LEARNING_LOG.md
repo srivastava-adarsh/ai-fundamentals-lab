@@ -13,7 +13,20 @@
   
   All work here uses public/sample data only. No employer code or proprietary architecture.
   
-  ## 2026-12-02 — PHASE 2, Week 4 (Tue): consistency checks, normalized precision, section vetted
+  ## 2026-12-02 — PHASE 2, Week 4 (Wed-Thu): index recall, pool depth, hybrid pools, chunk size
+- HNSW recap tied to reranking: anything the index misses never reaches the reranker, silently. Index recall
+  (approximate results vs an exact brute-force search on sample queries) catches it with no labels needed.
+- Pool recall first (free): vector pool recall 0.94 at N=5 (misses Q13), 1.00 from N=10. Rerank at pool 5
+  (same chunks as vector, only reordered) gave MRR 0.917 vs 0.861, so the ordering gain is real; pool 10
+  matched pool 20 at half the passages. Chose N=10-15 with headroom, not the exact 9 one question needed.
+- A chunk-level hybrid pool (RRF over chunk ids) helped at N=3 but lost Q13 at N=10, at every fusion depth:
+  BM25 had zero evidence for it, and its picks took the pool slots. Deeper fusion pushed it further down.
+  If BM25 is needed, send the union of both lists to the reranker instead of a fused cut.
+- Re-chunking to whole sections fixed split answers (Q1, Q11, Q13) and blurred specific ones (Q3, Q12):
+  recall@1 0.83 -> 0.72. No single chunk size fits both; small-to-big (match small, send the parent) is
+  the standard answer.
+
+## 2026-12-02 — PHASE 2, Week 4 (Tue): consistency checks, normalized precision, section vetted
 - Position-bias test: Q1, Q11 and Q13 reranked with candidates in original and reversed order, 2 runs each
   (the repeat is a control for the LLM's own randomness). No evidence of position bias on these questions.
   Q11 is the strong case: its answer chunks moved from positions 4/5 to 17/16 and were still picked first.

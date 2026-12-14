@@ -1,7 +1,7 @@
 # Phase 2 · Week 4 — Reranking
 
-**Status:** the reranker is built and measured, and its precision and consistency are checked.
-Next: pool-depth tuning, a hybrid candidate pool, and the Q13 re-chunk test.
+**Status:** the reranker is built and measured; pool depth, a hybrid pool, fusion depth and re-chunking
+are measured. Next: the Friday write-ups (blog post and ADR).
 
 ## Goal
 Add a second stage that reorders a small set of retrieved candidates more accurately than raw
@@ -25,7 +25,11 @@ vector similarity, and measure what it adds on the same eval set as Week 3.
 | `kiro_wrapper.py` | LLM call through the CLI wrapper; test code sits under the `__main__` guard so importing it is safe |
 | `rerank.py` | Listwise prompt, strict reply parser, fallback with a failure count, and the eval (recall, MRR, P@5) |
 | `shuffle_test.py` | Position-bias test: original vs reversed candidate order, 2 runs each as a control |
-| `RESULTS.md` | Metrics, per-question changes, consistency checks and limits |
+| `depth_test.py` | Pool recall by depth (no LLM) |
+| `rerank_depth.py` | Rerank at pool 5 and 10 against vector |
+| `hybrid_pool.py` | Chunk-level hybrid pool vs vector pool, and fusion depth (no LLM) |
+| `rechunk_test.py` | 150-character vs whole-section chunks in a separate week4 store (no LLM) |
+| `RESULTS.md` | Metrics, per-question changes, consistency checks, Thursday tests and limits |
 
 ## Design decisions
 - **The LLM is used as the reranker** instead of a downloaded cross-encoder model, because no model

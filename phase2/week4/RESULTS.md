@@ -76,8 +76,7 @@ Corpus: public AWS Well-Architected sample (10 sections, 28 chunks), same as Wee
   setting picks the model, and different runs may use different models.
 - **Chunk quality:** fixed 150-character chunks are often cut mid-word (for example "ctive.", "an
   outage."), which gives any reranker less to judge.
-- **Not yet tested (Thursday):** pool depth with everything else held fixed, a hybrid candidate pool,
-  and re-chunking for Q13.
+- **Thursday's tests** (pool depth, hybrid pool, fusion depth, re-chunking) are in the section below.
 
 ## Reading
 
@@ -85,3 +84,67 @@ The reranker helps when the right chunk is in the pool but ranked below a topica
 Q11). It can also rescue answers that are deeper in the list, but only if the pool is deep enough
 (Q13). Its costs are one LLM call per query, run-to-run variation, and dependence on an external
 service.
+
+## Thursday: pool depth, hybrid pool and chunk size
+
+### Pool recall by depth (vector search, no LLM)
+Pool recall is the share of questions whose answer section is anywhere in the top N, before any reranking.
+It is the best a reranker can do at that N.
+
+| N | 5 | 10 | 15 | 20 | 28 (whole corpus) |
+|---|---|---|---|---|---|
+| pool recall | 0.94 (misses Q13) | 1.00 | 1.00 | 1.00 | 1.00 |
+
+### Rerank at different pool sizes (one run each at N = 5 and 10)
+| | recall@1 | recall@3 | recall@5 | MRR | P@5 | Changed vs vector |
+|---|---|---|---|---|---|---|
+| vector (top 5) | 0.83 | 0.83 | 0.94 | 0.861 | 0.37 | |
+| rerank, pool 5 | 0.89 | 0.94 | 0.94 | 0.917 | 0.37 | Q1 4 -> 2, Q11 4 -> 1 |
+| rerank, pool 10 | 0.94 | 1.00 | 1.00 | 0.972 | 0.39 | + Q13 missed -> 1 |
+| rerank, pool 20 (4 runs) | 0.94-1.00 | 1.00 | 1.00 | 0.972-1.000 | 0.41-0.42 | |
+
+- **Pool 5 is the confound-free test.** The pool is exactly vector search's top 5, so only the order changed.
+  The gain there (MRR 0.861 to 0.917) is the reranker's ordering alone.
+- **Depth explains Q13.** Its answer is at vector position 9, so it can only be rescued once the pool
+  is 9 or more.
+- **P@5 cannot change at pool 5,** because reranking the same 5 chunks only reorders them.
+- **Pool 10 matched pool 20** in 3 of 4 runs, at about half the passages per prompt.
+
+### Vector pool vs chunk-level hybrid pool (pool recall, no LLM)
+The hybrid pool fuses vector and BM25 chunk ids with RRF (k = 60, ties broken by vector order).
+
+| N | vector | hybrid |
+|---|---|---|
+| 3 | 0.83 (misses Q1, Q11, Q13) | 0.89 (misses Q11, Q13) |
+| 5 | 0.94 (misses Q13) | 0.94 (misses Q13) |
+| 10 | 1.00 | 0.94 (misses Q13) |
+
+- **Fusion depth** (how many chunks each retriever contributes) of 10, 15, 20 and 28, with the pool fixed
+  at 10, gave hybrid 0.94 every time.
+- **Why Q13 is lost:** BM25 scores every Disaster Recovery chunk 0 for this question, because no words
+  are shared. At fusion depth 10, BM25-only chunks take pool slots, and the answer falls to fused
+  position 15. At fusion depth 28 every chunk is in both lists. The answer's RRF value rises, but its
+  position falls to 20, because its BM25 rank (25, from a score of 0) is an arbitrary tie order, not
+  evidence.
+
+### Re-chunking (vector only, no LLM)
+| Chunking | Chunks | recall@1 | recall@3 | recall@5 | MRR | Q13 |
+|---|---|---|---|---|---|---|
+| 150 characters, overlap 30 | 28 | 0.83 | 0.83 | 0.94 | 0.861 | missed |
+| 300 characters, no overlap (one chunk per section) | 10 | 0.72 | 0.89 | 1.00 | 0.833 | 2 |
+
+- **Whole-section chunks fixed answers that small chunks had split:** Q1 4 -> 2, Q11 4 -> 2, Q13 missed -> 2.
+- **They also blurred specific details:** Q3 1 -> 4, Q12 1 -> 4.
+- **recall@5 = 1.00 is inflated,** because the top 5 is half of a 10-chunk corpus.
+- **P@5 is not compared.** With one chunk per section, its ceiling drops to 0.20.
+
+### Design reading (Thursday)
+- **On this eval, a vector pool + reranker at N = 10-15 is the best option measured.**
+  Use N = 10-15 rather than 9, to leave headroom for real questions whose answers sit deeper.
+- **A fused hybrid pool can push out answers that only vector search found.** If keyword-heavy traffic
+  needs BM25, send the union of the vector top N and the BM25 top N to the reranker. BM25 can then add
+  chunks without displacing vector search's. The cost is a pool that varies from N to 2N, and more
+  distractors.
+- **No single chunk size suited both broad and specific questions here.** The standard pattern is
+  small-to-big: match on small chunks, then give the LLM the parent section. That was not tested this week.
+- **Limits:** one run per pool size at 5 and 10; an 18-question eval; a 28-chunk corpus.
