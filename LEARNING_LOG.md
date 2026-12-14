@@ -13,7 +13,15 @@
   
   All work here uses public/sample data only. No employer code or proprietary architecture.
   
-  ## 2026-12-02 — PHASE 2, Week 4 (Wed-Thu): index recall, pool depth, hybrid pools, chunk size
+  ## 2026-12-02 — PHASE 2, Week 4 (Fri): evidence — ADR 0001 and Blog #4  (WEEK 4 COMPLETE)
+- ADR 0001 (adr/0001-retrieval-pipeline.md): vector pool of 10-15 + LLM listwise rerank to top 5; BM25 only as a
+  union of both lists, never a fused cut. The plan expected "hybrid + rerank"; the measurements didn't support a fused
+  hybrid pool, so the ADR records what the data showed, with options, evidence, costs and revisit triggers.
+- Blog #4 published: "I added an LLM reranker to my RAG retrieval. My first results table mixed two effects."
+  https://srivastava-adarsh.hashnode.dev/i-added-an-llm-reranker-to-my-rag-retrieval-my-first-results-table-mixed-two-effects
+- Next: Week 5, agents (the ReAct loop by hand).
+
+## 2026-12-02 — PHASE 2, Week 4 (Wed-Thu): index recall, pool depth, hybrid pools, chunk size
 - HNSW recap tied to reranking: anything the index misses never reaches the reranker, silently. Index recall
   (approximate results vs an exact brute-force search on sample queries) catches it with no labels needed.
 - Pool recall first (free): vector pool recall 0.94 at N=5 (misses Q13), 1.00 from N=10. Rerank at pool 5
