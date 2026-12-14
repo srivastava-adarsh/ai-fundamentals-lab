@@ -54,5 +54,6 @@ I write up the journey as I go — including what breaks:
 - [18 Years in Infrastructure — Why I'm Learning AI Engineering From the Ground Up](https://srivastava-adarsh.hashnode.dev/18-years-in-infrastructure-why-i-m-learning-ai-engineering-from-the-ground-up)
 - [pgvector vs a local vector store (Chroma) — what an infra person notices](https://srivastava-adarsh.hashnode.dev/pgvector-vs-chroma-what-an-infra-engineer-notices)
 - [Hybrid search helped at top-3 and hurt at top-1 on my RAG retrieval](https://srivastava-adarsh.hashnode.dev/hybrid-search-helped-at-top-3-and-hurt-at-top-1-on-my-rag-retrieval)
+- [I added an LLM reranker to my RAG retrieval. My first results table mixed two effects.](https://srivastava-adarsh.hashnode.dev/i-added-an-llm-reranker-to-my-rag-retrieval-my-first-results-table-mixed-two-effects)
 
 Blog home: https://srivastava-adarsh.hashnode.dev
