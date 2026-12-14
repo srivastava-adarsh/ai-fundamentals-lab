@@ -42,6 +42,7 @@ phase2/   RAG & agents
   week2/  Vector DBs — Chroma + pgvector, distance metrics, HNSW/IVFFlat, end-to-end retrieval
   week3/  Eval harness (18 questions), BM25, RRF hybrid search, measured results (RESULTS.md)
   week4/  Reranking: LLM listwise reranker over the vector top 20, precision, consistency checks (RESULTS.md)
+adr/      Architecture decision records (ADR 0001: retrieval pipeline)
 blog/     Long-form write-ups (also published on Hashnode)
 LEARNING_LOG.md   Running day-by-day log, newest on top
 ```
